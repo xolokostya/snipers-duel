@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -412,7 +413,7 @@ function scopeFov(p){ return Math.max(7.5, 19 - 2.3*p.up.scope); }
 function recalcMax(p){ p.maxHp = 100 + 12*p.up.hp; }
 
 /* ------------------------- состояние матча ------------------------- */
-var ROUNDS_TO_WIN = 3, TURN_TIME = 20, MAX_TURNS = 26;
+var ROUNDS_TO_WIN = 3, TURN_TIME = 40, MAX_TURNS = 26;
 var state = 'menu';
 var turn = 0, phase = 'act', turnTime = TURN_TIME, resolveT = 0, introT = 0, endT = 0;
 var turnCount = 0, roundNo = 0, lastWinner = -1, roundInfo = '';
@@ -1072,11 +1073,22 @@ function drawHUDPlayer(i, R){
     bar(x0+S*0.155, by+S*0.057, S*0.249, S*0.014, p.breath/100, '#6fd4ff');
   }
 
-  /* сообщения */
+  /* сообщения — с контрастной подложкой и тенью */
   if (p.msgT > 0){
     var al = clamp(p.msgT, 0, 1);
+    var msgY = R.y + R.h*0.76;
+    ctx.font = '700 '+(S*0.046)+'px "Segoe UI",Roboto,Arial,sans-serif';
+    var mw = ctx.measureText(p.msg).width;
+    ctx.fillStyle = 'rgba(0,0,0,'+(0.55*al)+')';
+    ctx.fillRect(R.x + R.w/2 - mw/2 - S*0.02, msgY - S*0.040, mw + S*0.04, S*0.058);
     ctx.globalAlpha = al;
-    txt(p.msg, R.x + R.w/2, R.y + R.h*0.76, S*0.046, '#ffe9a8', 'center');
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.95)';
+    ctx.shadowBlur = S*0.012;
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 2;
+    txt(p.msg, R.x + R.w/2, msgY, S*0.046, '#ffe9a8', 'center');
+    ctx.restore();
     ctx.globalAlpha = 1;
   }
   if (p.hitFlash > 0){
@@ -1090,15 +1102,36 @@ function drawHUDPlayer(i, R){
     ctx.stroke();
   }
 
-  /* подсказка управления */
+  /* подсказка управления — с контрастной подложкой и тенью */
   if (state === 'play' && myTurn && phase==='act'){
     var hint = p.pad ? 'ЛЕВЫЙ СТИК — движение   RT (зажать) — прицел   RT (отпустить) — выстрел   ПРАВЫЙ СТИК — прицел   LT — задержать дыхание'
                      : (i===0 ? 'WASD — движение   SPACE — прицел/выстрел   TFGH — прицел   SHIFT — дыхание'
                               : 'IJKL — движение   M — прицел/выстрел   СТРЕЛКИ — прицел   N — дыхание');
-    txt(hint, R.x + R.w/2, R.y + R.h - pad*0.35, S*0.0195, 'rgba(230,237,248,0.7)', 'center', '600');
+    var hx = R.x + R.w/2, hy = R.y + R.h - pad*0.35;
+    ctx.font = '600 '+(S*0.0195)+'px "Segoe UI",Roboto,Arial,sans-serif';
+    var hw = ctx.measureText(hint).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.60)';
+    ctx.fillRect(hx - hw/2 - S*0.012, hy - S*0.022, hw + S*0.024, S*0.032);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.95)';
+    ctx.shadowBlur = S*0.008;
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1;
+    txt(hint, hx, hy, S*0.0195, 'rgba(230,237,248,0.95)', 'center', '600');
+    ctx.restore();
   }
   if (!p.pad && state !== 'menu'){
-    txt('геймпад '+(i+1)+' не найден — клавиатура', R.x+R.w/2, R.y+pad*0.6+S*0.012, S*0.018, 'rgba(255,200,120,0.75)', 'center', '600');
+    var warn = 'геймпад '+(i+1)+' не найден — клавиатура';
+    var wx = R.x+R.w/2, wy = R.y+pad*0.6+S*0.012;
+    ctx.font = '600 '+(S*0.018)+'px "Segoe UI",Roboto,Arial,sans-serif';
+    var ww = ctx.measureText(warn).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(wx - ww/2 - S*0.008, wy - S*0.018, ww + S*0.016, S*0.026);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = S*0.006;
+    txt(warn, wx, wy, S*0.018, 'rgba(255,200,120,0.95)', 'center', '600');
+    ctx.restore();
   }
 }
 function drawShopHalf(i, R){
